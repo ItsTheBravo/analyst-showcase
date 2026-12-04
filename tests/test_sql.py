@@ -1,4 +1,8 @@
-"""Every query in sql/showcase.sql gives the same answer as an independent pandas calculation, and parses as T-SQL."""
+"""Every query in sql/showcase.sql gives the same answer as an independent pandas calculation, and parses as T-SQL.
+
+The queries run on SQLite here; sql/run_on_sqlserver.py runs these same tests against SQL Server 2022.
+"""
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +22,11 @@ QUERIES = build_db.queries()
 
 @pytest.fixture(scope="module")
 def db():
-    connection = build_db.build()
+    if os.environ.get("SHOWCASE_SQLSERVER"):        # set by sql/run_on_sqlserver.py
+        import sqlserver
+        connection = sqlserver.build()
+    else:
+        connection = build_db.build()
     yield connection
     connection.close()
 
