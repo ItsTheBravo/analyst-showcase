@@ -1,4 +1,5 @@
-# Runs the analysis, notebook and SQL tests on synthetic data. No data or secrets.
+# Runs the analysis, notebook and SQL tests on synthetic data, and the SQL again on SQL Server 2022 in Docker
+# (a throwaway container with a random password). No data or secrets.
 name: ci
 
 on:
@@ -21,3 +22,17 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python -m pytest -q
+
+  sqlserver:
+    name: SQL on SQL Server 2022
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install --prefer-binary -r sql/requirements-sqlserver.txt
+      - name: The eight queries on SQL Server 2022 in Docker, checked against pandas
+        run: python sql/run_on_sqlserver.py
